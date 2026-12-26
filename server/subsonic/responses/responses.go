@@ -60,6 +60,7 @@ type Subsonic struct {
 
 	// OpenSubsonic extensions
 	OpenSubsonicExtensions *OpenSubsonicExtensions `xml:"openSubsonicExtensions,omitempty"  json:"openSubsonicExtensions,omitempty"`
+	RawLyricsList          *RawLyricsList          `xml:"rawLyricsList,omitempty" json:"rawLyricsList,omitempty"`
 	LyricsList             *LyricsList             `xml:"lyricsList,omitempty"              json:"lyricsList,omitempty"`
 	PlayQueueByIndex       *PlayQueueByIndex       `xml:"playQueueByIndex,omitempty" json:"playQueueByIndex,omitempty"`
 	TranscodeDecision      *TranscodeDecision      `xml:"transcodeDecision,omitempty"       json:"transcodeDecision,omitempty"`
@@ -587,6 +588,21 @@ type StructuredLyric struct {
 }
 
 type StructuredLyrics []StructuredLyric
+
+type RawLyricsList struct {
+	LyricsFiles []RawLyricsFile `xml:"lyricsFiles" json:"lyricsFiles"`
+}
+
+type RawLyricsFile struct {
+	LyricsID string `xml:"lyricsId,attr" json:"lyricsId"`
+	Format   string `xml:"format,attr" json:"format"`
+	Size     int64  `xml:"size,attr" json:"size"`
+	Charset  string `xml:"charset,attr,omitempty" json:"charset,omitempty"`
+	Label    string `xml:"label,attr" json:"label"`
+	Hash     string `xml:"hash,attr" json:"hash"`
+	Priority int    `xml:"priority,attr" json:"priority"`
+}
+
 type LyricsList struct {
 	StructuredLyrics []StructuredLyric `xml:"structuredLyrics,omitempty" json:"structuredLyrics,omitempty"`
 }

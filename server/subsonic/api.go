@@ -7,8 +7,10 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"path"
 	"regexp"
 	"strconv"
+	"strings"
 
 	"github.com/go-chi/chi/v5"
 	"github.com/navidrome/navidrome/conf"
@@ -186,6 +188,8 @@ func (api *Router) routes() http.Handler {
 			hr(r, "getAvatar", api.GetAvatar)
 			h(r, "getLyrics", api.GetLyrics)
 			h(r, "getLyricsBySongId", api.GetLyricsBySongId)
+			h(r, "getRawLyricsList", api.GetRawLyricsList)
+			hr(r, "getRawLyricsFile", api.GetRawLyricsFile)
 			hr(r, "stream", api.Stream)
 			hr(r, "download", api.Download)
 			hr(r, "getTranscodeDecision", api.GetTranscodeDecision)
@@ -348,6 +352,11 @@ func sendResponse(w http.ResponseWriter, r *http.Request, payload *responses.Sub
 func sendResponseWithStatus(w http.ResponseWriter, r *http.Request, payload *responses.Subsonic, status int) {
 	p := req.Params(r)
 	f, _ := p.String("f")
+	// Binary errors, including failures in authentication middleware, always use XML.
+	rawError := payload.Status == responses.StatusFailed && strings.TrimSuffix(path.Base(r.URL.Path), ".view") == "getRawLyricsFile"
+	if rawError {
+		f = "xml"
+	}
 	var response []byte
 	var err error
 	switch f {
@@ -372,6 +381,9 @@ func sendResponseWithStatus(w http.ResponseWriter, r *http.Request, payload *res
 		response = fmt.Appendf(nil, "%s(%s)", callback, response)
 	default:
 		w.Header().Set("Content-Type", "application/xml")
+		if rawError {
+			w.Header().Set("Content-Type", "text/xml")
+		}
 		response, err = xml.Marshal(payload)
 	}
 	// This should never happen, but if it does, we need to know
